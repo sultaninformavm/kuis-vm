@@ -17,11 +17,14 @@ export const WORKSPACE_SCOPES = [
   'https://www.googleapis.com/auth/spreadsheets',
 ];
 
-const provider = new GoogleAuthProvider();
+const loginProvider = new GoogleAuthProvider();
+loginProvider.setCustomParameters({ prompt: 'select_account' });
+
+const workspaceProvider = new GoogleAuthProvider();
 for (const scope of WORKSPACE_SCOPES) {
-  provider.addScope(scope);
+  workspaceProvider.addScope(scope);
 }
-provider.setCustomParameters({ prompt: 'select_account' });
+workspaceProvider.setCustomParameters({ prompt: 'select_account' });
 
 // In-memory cache only for Google Workspace OAuth access token (never localStorage/sessionStorage)
 let cachedWorkspaceAccessToken: string | null = null;
@@ -40,9 +43,8 @@ export async function signInWithGoogle(): Promise<{
   idToken: string;
   accessToken: string | null;
 }> {
-  const result = await signInWithPopup(auth, provider);
-  const credential = GoogleAuthProvider.credentialFromResult(result);
-  cachedWorkspaceAccessToken = credential?.accessToken || null;
+  const result = await signInWithPopup(auth, loginProvider);
+  cachedWorkspaceAccessToken = null;
   const idToken = await result.user.getIdToken();
   return {
     user: result.user,
@@ -62,13 +64,14 @@ export function getCachedWorkspaceAccessToken(): string | null {
 }
 
 export async function authorizeWorkspaceAccess(): Promise<string> {
-  const result = await signInWithPopup(auth, provider);
+  const result = await signInWithPopup(auth, workspaceProvider);
   const credential = GoogleAuthProvider.credentialFromResult(result);
-  if (!credential?.accessToken) {
-    throw new Error('Gagal mendapatkan izin akses Google Drive & Sheets.');
+  const accessToken = credential?.accessToken;
+  if (!accessToken) {
+    throw new Error('Tidak dapat memperoleh akses Google Workspace.');
   }
-  cachedWorkspaceAccessToken = credential.accessToken;
-  return credential.accessToken;
+  cachedWorkspaceAccessToken = accessToken;
+  return accessToken;
 }
 
 export async function signOutGoogle(): Promise<void> {
