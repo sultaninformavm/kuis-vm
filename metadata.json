@@ -1,0 +1,6 @@
+{
+  "name": "Kuis VM",
+  "description": "Aplikasi kuis Visual Merchandising bergaya Duolingo dengan bank soal otomatis dari Google Drive dan Gemini AI untuk tim toko.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
